@@ -94,7 +94,7 @@ export default function ProductActions({
           </a>
           <p className="font-mono text-[10px] text-steel-400 text-center leading-snug">
             Concordia · Federación · Federal · Chajarí<br />
-            Concepción del Uruguay · Gualeguaychú
+            Concepción del Uruguay · Gualeguaychú · Villaguay
           </p>
         </div>
       )}

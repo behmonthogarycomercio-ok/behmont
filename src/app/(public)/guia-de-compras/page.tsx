@@ -69,7 +69,7 @@ export default async function GuiaDeComprasPage() {
                 A. Financiación Propia y Préstamos — Exclusivo Zona de Cobertura
               </h3>
               <p className="text-sm text-steel-600 leading-relaxed mb-3">
-                Para residentes de Concordia, Chajarí, Federal, Federación, Concepción del Uruguay y Gualeguaychú, ofrecemos sistemas de crédito propio y préstamos de dinero en efectivo.
+                Para residentes de Concordia, Chajarí, Federal, Federación, Concepción del Uruguay, Gualeguaychú y Villaguay, ofrecemos sistemas de crédito propio y préstamos de dinero en efectivo.
               </p>
               <ul className="space-y-1.5 text-sm text-steel-600 pl-4 border-l-2 border-plate-200">
                 <li><span className="font-semibold text-steel-900">Pagos diarios o semanales:</span> aplicables de forma estándar.</li>

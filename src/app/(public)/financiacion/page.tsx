@@ -6,7 +6,7 @@ import FinancingCalculator from '@/components/FinancingCalculator';
 export const metadata: Metadata = {
   title: 'Financiación en cuotas | BEHMONT',
   description:
-    'Financiá tu compra en cuotas diarias, semanales o mensuales. Sin tarjeta. Entrega sin cargo en Concordia, Federación, Federal, Chajarí, Concepción del Uruguay y Gualeguaychú.',
+    'Financiá tu compra en cuotas diarias, semanales o mensuales. Sin tarjeta. Entrega sin cargo en Concordia, Federación, Federal, Chajarí, Concepción del Uruguay, Gualeguaychú y Villaguay.',
 };
 
 export default async function FinanciacionPage({

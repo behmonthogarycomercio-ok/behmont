@@ -19,6 +19,7 @@ export const ALLOWED_ZONES: { city: string; codes: string[] }[] = [
   { city: 'Concordia',              codes: ['3200', '3201', '3202', '3203', '3204', '3205'] },
   { city: 'Concepción del Uruguay', codes: ['3260', '3261'] },
   { city: 'Gualeguaychú',          codes: ['2820', '2821', '2822', '2823', '2824', '2825', '2826'] },
+  { city: 'Villaguay',              codes: ['3240'] },
 ];
 
 export function getZoneFromPostalCode(cp: string): string | null {
