@@ -293,6 +293,59 @@ export async function deleteHomeSection(id: string): Promise<ActionResult> {
   return {};
 }
 
+// ── OFERTAS ESPECIALES (vidrieras de productos elegidos a mano) ──
+export async function upsertThemedCollection(formData: FormData): Promise<ActionResult> {
+  const supabase = createServerSupabase();
+  const id = formData.get('id') as string;
+
+  const payload = {
+    eyebrow: (formData.get('eyebrow') as string) || null,
+    title: formData.get('title') as string,
+    promo_image: (formData.get('promo_image') as string) || null,
+    sku_list: (formData.get('sku_list') as string) || '',
+    sort_order: Number(formData.get('sort_order') || 0),
+    active: formData.get('active') === 'on',
+  };
+
+  if (id) {
+    const result = await updateChecked(supabase, 'themed_collections', payload, 'id', id);
+    if (result.error) return result;
+  } else {
+    const { error } = await supabase.from('themed_collections').insert(payload);
+    if (error) return { error: friendlyDbError(error) };
+  }
+
+  revalidatePath('/admin/home');
+  revalidatePath('/');
+  return {};
+}
+
+export async function deleteThemedCollection(id: string): Promise<ActionResult> {
+  const supabase = createServerSupabase();
+  const { error } = await supabase.from('themed_collections').delete().eq('id', id);
+  if (error) return { error: friendlyDbError(error) };
+  revalidatePath('/admin/home');
+  revalidatePath('/');
+  return {};
+}
+
+/** Busqueda liviana de productos por nombre o SKU, para el selector de
+ * productos del admin (ofertas especiales). */
+export async function searchProductsForPicker(
+  query: string
+): Promise<{ sku: string; name: string; price: number }[]> {
+  const q = query.trim().replace(/[,()%*]/g, '');
+  if (q.length < 2) return [];
+  const supabase = createServerSupabase();
+  const { data } = await supabase
+    .from('products')
+    .select('sku, name, price')
+    .eq('active', true)
+    .or(`name.ilike.%${q}%,sku.ilike.%${q}%`)
+    .limit(10);
+  return data || [];
+}
+
 // ── MARCAS ───────────────────────────────────────────────
 export async function upsertBrand(formData: FormData): Promise<ActionResult> {
   const supabase = createServerSupabase();

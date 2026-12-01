@@ -60,6 +60,16 @@ export type HomeSection = {
   active: boolean;
 };
 
+export type ThemedCollectionRow = {
+  id: string;
+  eyebrow: string | null;
+  title: string;
+  promo_image: string | null;
+  sku_list: string;
+  sort_order: number;
+  active: boolean;
+};
+
 export type Discount = {
   id: string;
   label: string;

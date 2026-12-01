@@ -30,6 +30,7 @@ import {
   getProductsBySku,
   getSiteSettings,
   getHomeSections,
+  getThemedCollections,
 } from '@/lib/data';
 
 const WINTER_KEYWORDS = ['calefactor', 'estufa', 'convector', 'caloventor', 'turboforzador', 'termotanque', 'calefon'];
@@ -103,7 +104,7 @@ const BUSINESS_SECTION_SKUS = [
 export default async function HomePage() {
   const seasonal = getActiveSeasonalHook();
 
-  const [settings, categories, heroPromos, stripPromos, financingPromos, brands, discounted, categoriesWithDiscounts, coupons, laundryProducts, winterProducts, hogarCategory, seasonalCategory, businessProducts, homeSections] = await Promise.all([
+  const [settings, categories, heroPromos, stripPromos, financingPromos, brands, discounted, categoriesWithDiscounts, coupons, laundryProducts, winterProducts, hogarCategory, seasonalCategory, businessProducts, homeSections, themedCollections] = await Promise.all([
     getSiteSettings(),
     getCategories(),
     getPromotions('hero'),
@@ -119,6 +120,7 @@ export default async function HomePage() {
     seasonal ? getProductsByCategory(seasonal.hook.categorySlug) : Promise.resolve(null),
     getProductsBySku(BUSINESS_SECTION_SKUS),
     getHomeSections(),
+    getThemedCollections(),
   ]);
 
   return (
@@ -181,6 +183,17 @@ export default async function HomePage() {
           promoImage="/images/promo-6-cuotas-hogar.webp"
         />
       </ScrollReveal>
+      {themedCollections.map(({ row, products }) => (
+        <ScrollReveal key={row.id}>
+          <ThemedCollection
+            eyebrow={row.eyebrow || undefined}
+            title={row.title}
+            products={products}
+            whatsappNumber={settings.whatsappNumber} whatsappNumber2={settings.whatsappNumber2}
+            promoImage={row.promo_image || undefined}
+          />
+        </ScrollReveal>
+      ))}
       <ScrollReveal><ReviewsBanner reviewUrl={settings.googleReviewUrl} /></ScrollReveal>
       <ScrollReveal><PromoStrip promotions={stripPromos} /></ScrollReveal>
       <ScrollReveal>

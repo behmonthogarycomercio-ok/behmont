@@ -3,18 +3,21 @@ import SettingField from '@/components/admin/SettingField';
 import SettingTextArea from '@/components/admin/SettingTextArea';
 import HeroImageField from '@/components/admin/HeroImageField';
 import HomeSectionsManager from '@/components/admin/HomeSectionsManager';
+import ThemedCollectionsManager from '@/components/admin/ThemedCollectionsManager';
 import { createServerSupabase } from '@/lib/supabase/server';
-import type { HomeSection } from '@/lib/types';
+import type { HomeSection, ThemedCollectionRow } from '@/lib/types';
 
 export default async function AdminHomePage() {
   const supabase = createServerSupabase();
-  const [{ data: settingsRows }, { data: sectionsRows }] = await Promise.all([
+  const [{ data: settingsRows }, { data: sectionsRows }, { data: collectionsRows }] = await Promise.all([
     supabase.from('site_settings').select('key, value'),
     supabase.from('home_sections').select('*').order('sort_order'),
+    supabase.from('themed_collections').select('*').order('sort_order'),
   ]);
 
   const settings = Object.fromEntries((settingsRows || []).map((r) => [r.key, r.value]));
   const sections = (sectionsRows || []) as HomeSection[];
+  const collections = (collectionsRows || []) as ThemedCollectionRow[];
 
   return (
     <AdminShell>
@@ -75,6 +78,17 @@ export default async function AdminHomePage() {
           home, después de la franja de marcas. Se ordenan por el número de &quot;Orden&quot; (menor primero).
         </p>
         <HomeSectionsManager sections={sections} />
+      </div>
+
+      {/* ── Ofertas especiales ── */}
+      <div className="mt-8 rounded-xl2 border border-plate-200 bg-white p-5 shadow-card">
+        <h2 className="font-display font-semibold text-steel-900 mb-1">Ofertas especiales</h2>
+        <p className="mb-4 text-sm text-steel-500">
+          Vidrieras tipo &quot;Lavarropas y secarropas&quot; o &quot;Preparate para el frío&quot;: elegís a
+          mano qué productos entran y, opcionalmente, una imagen para el cartel promocional (si no
+          cargás una, se arma sola con las cuotas y el % OFF de esos productos).
+        </p>
+        <ThemedCollectionsManager collections={collections} />
       </div>
     </AdminShell>
   );

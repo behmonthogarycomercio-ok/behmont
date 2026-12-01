@@ -2,7 +2,7 @@ import { cache } from 'react';
 import { createServerSupabase } from './supabase/server';
 import { slugify } from './slugify';
 import { BEHMONT_IMP_SKUS } from './behmont-imp-skus';
-import type { Category, Product, Promotion, Brand, HomeSection } from './types';
+import type { Category, Product, Promotion, Brand, HomeSection, ThemedCollectionRow } from './types';
 
 export const getSiteSettings = cache(async () => {
   const supabase = createServerSupabase();
@@ -36,6 +36,30 @@ export const getHomeSections = cache(async (): Promise<HomeSection[]> => {
     .eq('active', true)
     .order('sort_order', { ascending: true });
   return data || [];
+});
+
+function parseSkuList(skuList: string): string[] {
+  return skuList
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/** Las "ofertas especiales" armadas a mano desde /admin/home: cada una con su
+ * propio set de SKUs elegidos, resueltas a los productos reales (activos, en
+ * el mismo orden en que se cargaron). */
+export const getThemedCollections = cache(async (): Promise<{ row: ThemedCollectionRow; products: Product[] }[]> => {
+  const supabase = createServerSupabase();
+  const { data } = await supabase
+    .from('themed_collections')
+    .select('*')
+    .eq('active', true)
+    .order('sort_order', { ascending: true });
+  const rows = (data || []) as ThemedCollectionRow[];
+  const results = await Promise.all(
+    rows.map(async (row) => ({ row, products: await getProductsBySku(parseSkuList(row.sku_list)) }))
+  );
+  return results.filter((r) => r.products.length > 0);
 });
 
 export const getCategories = cache(async (): Promise<Category[]> => {
