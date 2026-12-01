@@ -23,10 +23,18 @@ type Slide = {
   ctaText?: string;
 };
 
-function StaticFallback() {
+function StaticFallback({
+  title,
+  subtitle,
+  image,
+}: {
+  title: string;
+  subtitle: string;
+  image: string;
+}) {
   return (
     <div className="relative w-full overflow-hidden min-h-[420px] lg:min-h-[500px]">
-      <Image src="/images/hero-local.webp" alt="Local BEHMONT" fill priority sizes="100vw"
+      <Image src={image} alt="Local BEHMONT" fill priority sizes="100vw"
         className="object-cover object-bottom" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#0A1226]/95 via-[#0A1226]/70 to-[#0A1226]/20" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#0A1226]/80 via-transparent to-transparent lg:hidden" />
@@ -36,13 +44,11 @@ function StaticFallback() {
           <span className="inline-flex items-center mb-6 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400 bg-amber-400/10 px-3.5 py-2 rounded-full w-fit">
             Concordia, Entre Ríos · Desde 1995
           </span>
-          <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-bold text-white leading-[0.98] tracking-tight">
-            Equipamiento<br />
-            para cada<br />
-            <span className="text-amber-400">rincón del negocio.</span>
+          <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-bold text-white leading-[0.98] tracking-tight whitespace-pre-line">
+            {title}
           </h1>
           <p className="mt-7 text-white/70 text-base sm:text-lg max-w-[420px] leading-relaxed">
-            Gastronomía, hogar, barbería y electrónica. Financiación propia y stock real, actualizado todos los días.
+            {subtitle}
           </p>
           <div className="mt-10 flex flex-wrap gap-3.5">
             <Link href="/buscar" className={buttonClasses({ variant: 'tactile-red', size: 'lg' })}>
@@ -157,7 +163,17 @@ function SlideCarousel({ slides }: { slides: Slide[] }) {
   );
 }
 
-export default function Hero({ promotions }: { promotions: Promotion[] }) {
+export default function Hero({
+  promotions,
+  heroTitle,
+  heroSubtitle,
+  heroImage,
+}: {
+  promotions: Promotion[];
+  heroTitle: string;
+  heroSubtitle: string;
+  heroImage: string;
+}) {
   if (promotions.length > 0) {
     const slides: Slide[] = promotions
       .filter((p) => p.image_url)
@@ -172,5 +188,5 @@ export default function Hero({ promotions }: { promotions: Promotion[] }) {
     if (slides.length > 0) return <SlideCarousel slides={slides} />;
   }
 
-  return <StaticFallback />;
+  return <StaticFallback title={heroTitle} subtitle={heroSubtitle} image={heroImage} />;
 }

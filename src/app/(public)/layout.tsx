@@ -25,6 +25,7 @@ export default async function PublicLayout({ children }: { children: React.React
         instagramUrl={settings.instagramUrl}
         facebookUrl={settings.facebookUrl}
         mlStoreUrl={settings.mlStoreUrl}
+        businessHours={settings.businessHours}
       />
     </>
   );

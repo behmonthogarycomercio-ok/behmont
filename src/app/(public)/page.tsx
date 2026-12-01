@@ -17,6 +17,7 @@ import LocationSection from '@/components/LocationSection';
 import MercadoLibreBanner from '@/components/MercadoLibreBanner';
 import ReviewsBanner from '@/components/ReviewsBanner';
 import WhatsAppFloatButton from '@/components/WhatsAppFloatButton';
+import DynamicSections from '@/components/DynamicSections';
 import {
   getCategories,
   getPromotions,
@@ -28,6 +29,7 @@ import {
   getProductsByCategory,
   getProductsBySku,
   getSiteSettings,
+  getHomeSections,
 } from '@/lib/data';
 
 const WINTER_KEYWORDS = ['calefactor', 'estufa', 'convector', 'caloventor', 'turboforzador', 'termotanque', 'calefon'];
@@ -101,7 +103,7 @@ const BUSINESS_SECTION_SKUS = [
 export default async function HomePage() {
   const seasonal = getActiveSeasonalHook();
 
-  const [settings, categories, heroPromos, stripPromos, financingPromos, brands, discounted, categoriesWithDiscounts, coupons, laundryProducts, winterProducts, hogarCategory, seasonalCategory, businessProducts] = await Promise.all([
+  const [settings, categories, heroPromos, stripPromos, financingPromos, brands, discounted, categoriesWithDiscounts, coupons, laundryProducts, winterProducts, hogarCategory, seasonalCategory, businessProducts, homeSections] = await Promise.all([
     getSiteSettings(),
     getCategories(),
     getPromotions('hero'),
@@ -116,11 +118,17 @@ export default async function HomePage() {
     getProductsByCategory('hogar'),
     seasonal ? getProductsByCategory(seasonal.hook.categorySlug) : Promise.resolve(null),
     getProductsBySku(BUSINESS_SECTION_SKUS),
+    getHomeSections(),
   ]);
 
   return (
     <main>
-      <Hero promotions={heroPromos} />
+      <Hero
+        promotions={heroPromos}
+        heroTitle={settings.heroTitle}
+        heroSubtitle={settings.heroSubtitle}
+        heroImage={settings.heroImage}
+      />
       <ScrollReveal><BusinessSection products={businessProducts} /></ScrollReveal>
       <ScrollReveal><TrustBadges /></ScrollReveal>
       <ScrollReveal><BenefitsCarousel /></ScrollReveal>
@@ -180,6 +188,7 @@ export default async function HomePage() {
       </ScrollReveal>
       <ScrollReveal><WhatsAppSection whatsappNumber={settings.whatsappNumber} whatsappNumber2={settings.whatsappNumber2} /></ScrollReveal>
       <ScrollReveal><BrandStrip brands={brands} /></ScrollReveal>
+      <DynamicSections sections={homeSections} />
       <ScrollReveal>
         <LocationSection
           address={settings.contactAddress}

@@ -14,6 +14,7 @@ import {
   Users,
   Truck,
   IdCard,
+  Home,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import PushSubscribeButton from './PushSubscribeButton';
@@ -26,6 +27,7 @@ const NAV = [
   { href: '/admin/promociones', label: 'Promociones y cupones', icon: Megaphone },
   { href: '/admin/empleados',   label: 'Empleados',             icon: IdCard },
   { href: '/admin/marcas',      label: 'Marcas y contenido',    icon: Tag },
+  { href: '/admin/home',        label: 'Inicio del sitio',      icon: Home },
 ];
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {

@@ -3,8 +3,9 @@ import AdminShell from '@/components/admin/AdminShell';
 import DeleteButton from '@/components/admin/DeleteButton';
 import AdminActionForm from '@/components/admin/AdminActionForm';
 import ClearPromotionImagesButton from '@/components/admin/ClearPromotionImagesButton';
+import PromotionForm from '@/components/admin/PromotionForm';
 import { createServerSupabase } from '@/lib/supabase/server';
-import { upsertPromotion, deletePromotion, upsertCoupon, deleteCoupon } from '@/lib/actions';
+import { deletePromotion, upsertCoupon, deleteCoupon } from '@/lib/actions';
 
 const PLACEMENTS = [
   { value: '', label: 'Todas' },
@@ -101,30 +102,8 @@ async function PromocionesTab({ searchParams }: { searchParams: { placement?: st
           )}
         </div>
 
-        <AdminActionForm action={upsertPromotion} className="h-fit rounded-xl2 border border-plate-200 bg-white p-5 shadow-card space-y-3">
-          <h2 className="font-display font-semibold text-steel-900">Nueva promoción</h2>
-          <input name="title" required placeholder="Título" className="input" />
-          <input name="subtitle" placeholder="Subtítulo (opcional)" className="input" />
-          <input name="image_url" placeholder="URL de imagen" className="input" />
-          <input name="cta_link" placeholder="Link (ej: /categoria/frio)" className="input" />
-          <input name="cta_text" placeholder="Texto del botón" defaultValue="Ver productos" className="input" />
-          <select name="placement" className="input" defaultValue={activePlacement || 'hero'}>
-            <option value="hero">Hero (portada principal)</option>
-            <option value="banner">Banner destacado (2 columnas)</option>
-            <option value="strip">Franja secundaria</option>
-            <option value="financiacion">Promos en financiación (carrusel)</option>
-          </select>
-          <input type="number" name="sort_order" placeholder="Orden" defaultValue={0} className="input" />
-          <label className="flex items-center gap-2 text-sm text-steel-700">
-            <input type="checkbox" name="active" defaultChecked /> Activa
-          </label>
-          <button type="submit" className="w-full rounded-lg bg-steel-900 py-2.5 text-sm font-semibold text-white hover:bg-steel-800">
-            Guardar
-          </button>
-        </AdminActionForm>
+        <PromotionForm defaultPlacement={activePlacement} />
       </div>
-
-      <style>{`.input{width:100%;border-radius:0.5rem;border:1px solid #dfe3e8;padding:0.5rem 0.75rem;font-size:0.875rem;outline:none;margin-bottom:0.25rem}`}</style>
     </>
   );
 }

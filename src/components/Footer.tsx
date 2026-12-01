@@ -11,6 +11,7 @@ type FooterProps = {
   instagramUrl?: string;
   facebookUrl?: string;
   mlStoreUrl?: string;
+  businessHours?: string;
 };
 
 export default function Footer({
@@ -21,6 +22,7 @@ export default function Footer({
   instagramUrl,
   facebookUrl,
   mlStoreUrl,
+  businessHours,
 }: FooterProps) {
   return (
     <footer className="bg-steel-950 text-plate-100 mt-10">
@@ -64,9 +66,8 @@ export default function Footer({
           )}
           <p className="mt-3 flex items-start gap-2 text-sm text-plate-100/70">
             <Clock className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-500/70" />
-            <span>
-              Lun a Vie 08:00–12:30 · 16:00–20:00<br />
-              Sábados 08:00–13:00
+            <span className="whitespace-pre-line">
+              {businessHours || 'Lun a Vie 08:00–12:30 · 16:00–20:00\nSábados 08:00–13:00'}
             </span>
           </p>
           {(instagramUrl || facebookUrl) && (

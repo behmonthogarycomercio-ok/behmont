@@ -2,7 +2,7 @@ import { cache } from 'react';
 import { createServerSupabase } from './supabase/server';
 import { slugify } from './slugify';
 import { BEHMONT_IMP_SKUS } from './behmont-imp-skus';
-import type { Category, Product, Promotion, Brand } from './types';
+import type { Category, Product, Promotion, Brand, HomeSection } from './types';
 
 export const getSiteSettings = cache(async () => {
   const supabase = createServerSupabase();
@@ -20,7 +20,22 @@ export const getSiteSettings = cache(async () => {
     facebookUrl: settings.facebook_url || '',
     businessHours: settings.business_hours || '',
     googleReviewUrl: settings.google_review_url || '',
+    heroTitle: settings.hero_title || 'Equipamiento para cada rincón del negocio.',
+    heroSubtitle:
+      settings.hero_subtitle ||
+      'Gastronomía, hogar, barbería y electrónica. Financiación propia y stock real, actualizado todos los días.',
+    heroImage: settings.hero_image || '/images/hero-local.webp',
   };
+});
+
+export const getHomeSections = cache(async (): Promise<HomeSection[]> => {
+  const supabase = createServerSupabase();
+  const { data } = await supabase
+    .from('home_sections')
+    .select('*')
+    .eq('active', true)
+    .order('sort_order', { ascending: true });
+  return data || [];
 });
 
 export const getCategories = cache(async (): Promise<Category[]> => {

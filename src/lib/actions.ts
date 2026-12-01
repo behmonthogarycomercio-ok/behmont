@@ -257,6 +257,42 @@ export async function clearAllPromotionImages(): Promise<ActionResult> {
   return {};
 }
 
+// ── SECCIONES DE LA HOME ─────────────────────────────────
+export async function upsertHomeSection(formData: FormData): Promise<ActionResult> {
+  const supabase = createServerSupabase();
+  const id = formData.get('id') as string;
+
+  const payload = {
+    title: formData.get('title') as string,
+    subtitle: (formData.get('subtitle') as string) || null,
+    media_type: (formData.get('media_type') as string) || 'image',
+    media_url: (formData.get('media_url') as string) || null,
+    sort_order: Number(formData.get('sort_order') || 0),
+    active: formData.get('active') === 'on',
+  };
+
+  if (id) {
+    const result = await updateChecked(supabase, 'home_sections', payload, 'id', id);
+    if (result.error) return result;
+  } else {
+    const { error } = await supabase.from('home_sections').insert(payload);
+    if (error) return { error: friendlyDbError(error) };
+  }
+
+  revalidatePath('/admin/home');
+  revalidatePath('/');
+  return {};
+}
+
+export async function deleteHomeSection(id: string): Promise<ActionResult> {
+  const supabase = createServerSupabase();
+  const { error } = await supabase.from('home_sections').delete().eq('id', id);
+  if (error) return { error: friendlyDbError(error) };
+  revalidatePath('/admin/home');
+  revalidatePath('/');
+  return {};
+}
+
 // ── MARCAS ───────────────────────────────────────────────
 export async function upsertBrand(formData: FormData): Promise<ActionResult> {
   const supabase = createServerSupabase();
@@ -297,6 +333,7 @@ export async function updateSiteSetting(key: string, value: string): Promise<Act
   if (error) return { error: friendlyDbError(error) };
   if (!data || data.length === 0) return { error: SESSION_EXPIRED_ERROR };
   revalidatePath('/admin/marcas');
+  revalidatePath('/admin/home');
   revalidatePath('/');
   return {};
 }

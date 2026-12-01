@@ -50,6 +50,16 @@ export type Promotion = {
   active: boolean;
 };
 
+export type HomeSection = {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  media_type: 'image' | 'video';
+  media_url: string | null;
+  sort_order: number;
+  active: boolean;
+};
+
 export type Discount = {
   id: string;
   label: string;
