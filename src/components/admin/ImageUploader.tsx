@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Upload, Download } from 'lucide-react';
+import { Upload, Download, GripVertical, ChevronLeft, ChevronRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
 export default function ImageUploader({
@@ -13,6 +13,16 @@ export default function ImageUploader({
 }) {
   const [uploading, setUploading] = useState(false);
   const [confirmDeleteIdx, setConfirmDeleteIdx] = useState<number | null>(null);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [overIdx, setOverIdx] = useState<number | null>(null);
+
+  function moveImage(from: number, to: number) {
+    if (to < 0 || to >= value.length || from === to) return;
+    const next = [...value];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    onChange(next);
+  }
 
   async function handleFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
@@ -35,12 +45,67 @@ export default function ImageUploader({
 
   return (
     <div>
+      {value.length > 1 && (
+        <p className="text-[11px] text-steel-400 mb-2">
+          Arrastrá las imágenes (o usá las flechas) para cambiar el orden. La primera es la que se muestra como principal.
+        </p>
+      )}
       <div className="flex flex-wrap gap-3 mb-3">
         {value.map((url, i) => (
-          <div key={url} className="w-24">
-            <div className="h-20 w-24 rounded-lg border border-plate-200 overflow-hidden">
+          <div
+            key={url}
+            draggable
+            onDragStart={() => setDragIdx(i)}
+            onDragOver={(e) => {
+              e.preventDefault();
+              if (overIdx !== i) setOverIdx(i);
+            }}
+            onDragLeave={() => setOverIdx((cur) => (cur === i ? null : cur))}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (dragIdx !== null) moveImage(dragIdx, i);
+              setDragIdx(null);
+              setOverIdx(null);
+            }}
+            onDragEnd={() => {
+              setDragIdx(null);
+              setOverIdx(null);
+            }}
+            className={`w-24 cursor-grab active:cursor-grabbing rounded-lg transition ${
+              overIdx === i && dragIdx !== null && dragIdx !== i ? 'ring-2 ring-amber-500' : ''
+            } ${dragIdx === i ? 'opacity-40' : ''}`}
+          >
+            <div className="relative h-20 w-24 rounded-lg border border-plate-200 overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt="" className="h-full w-full object-cover" />
+              <img src={url} alt="" className="h-full w-full object-cover pointer-events-none" />
+              <span className="absolute top-1 left-1 rounded bg-black/55 p-0.5 text-white">
+                <GripVertical className="h-3 w-3" />
+              </span>
+              {i === 0 && (
+                <span className="absolute bottom-1 left-1 rounded bg-amber-500 px-1 text-[9px] font-semibold text-white">
+                  Principal
+                </span>
+              )}
+            </div>
+            <div className="flex items-center justify-center gap-1 mt-1">
+              <button
+                type="button"
+                onClick={() => moveImage(i, i - 1)}
+                disabled={i === 0}
+                className="text-steel-500 disabled:opacity-30 disabled:cursor-not-allowed hover:text-amber-600"
+                aria-label="Mover a la izquierda"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => moveImage(i, i + 1)}
+                disabled={i === value.length - 1}
+                className="text-steel-500 disabled:opacity-30 disabled:cursor-not-allowed hover:text-amber-600"
+                aria-label="Mover a la derecha"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
             </div>
             <div className="flex items-center justify-center gap-2 mt-1 text-[11px]">
               <a

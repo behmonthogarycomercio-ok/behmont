@@ -107,7 +107,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
           {/* Brand + code */}
           <div className="flex items-center justify-between gap-3">
             {product.brand && (
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-steel-400">
+              <span className="inline-flex items-center rounded-full bg-steel-100 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-steel-600">
                 {product.brand.name}
               </span>
             )}

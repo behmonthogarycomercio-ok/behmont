@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Minus, Plus, Trash2, Wallet, ChevronDown, Check, Upload, Loader2, AlertCircle } from 'lucide-react';
 import { useCart } from '@/lib/cart-context';
-import { useLocation } from '@/lib/location-context';
 import {
   DAILY_PLANS, MONTHLY_PLANS,
   calcDaily, calcWeekly, calcMonthly, fmtARS,
@@ -109,7 +108,6 @@ function StepIndicator({ step, onBack }: { step: Step; onBack: (s: Step) => void
 
 export default function OrderForm({ storeAddress }: { storeAddress?: string }) {
   const { items, updateQty, removeItem, total, clear } = useCart();
-  const { allowed } = useLocation();
   const [step, setStep] = useState<Step>(1);
   const [form, setForm] = useState({
     name: '', phone: '', email: '', address: '', city: '', province: '', postalCode: '',
@@ -543,9 +541,8 @@ export default function OrderForm({ storeAddress }: { storeAddress?: string }) {
             )}
           </div>
 
-          {/* Vista previa de financiación — solo zonas habilitadas, solo aplica al pedido por WhatsApp */}
-          {allowed && (
-        <div className="rounded-xl2 border border-plate-200 overflow-hidden">
+          {/* Vista previa de financiación — solo aplica al pedido por WhatsApp */}
+          <div className="rounded-xl2 border border-plate-200 overflow-hidden">
           <button
             type="button"
             onClick={() => setWantsFinancing((v) => !v)}
@@ -660,7 +657,6 @@ export default function OrderForm({ storeAddress }: { storeAddress?: string }) {
             </div>
           )}
         </div>
-      )}
 
       <form onSubmit={handleSubmit} className="space-y-4 rounded-xl2 border border-plate-200 p-6">
         <div className="flex items-center justify-between">

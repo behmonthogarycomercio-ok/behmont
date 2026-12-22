@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { ChevronDown, Percent } from 'lucide-react';
-import { useLocation } from '@/lib/location-context';
 import {
   DAILY_PLANS, MONTHLY_PLANS,
   calcDaily, calcWeekly, calcMonthly, fmtARS,
@@ -20,15 +19,11 @@ const FREQ_OPTIONS: { key: Freq; label: string }[] = [
 
 // Desplegable con vista previa de cuotas, pegado a "Medios de pago" en la
 // ficha de producto -- para que el cliente vea cómo le quedaría antes de
-// agregar al carrito. Solo se muestra en zonas con financiación propia
-// habilitada (mismo gate que el badge "Financiación propia").
+// agregar al carrito. Visible para todas las zonas.
 export default function ProductFinancingPreview({ price }: { price: number }) {
-  const { allowed } = useLocation();
   const [open, setOpen] = useState(false);
   const [freq, setFreq] = useState<Freq>('daily');
   const [planIdx, setPlanIdx] = useState(0);
-
-  if (!allowed) return null;
 
   const activePlans: AnyPlan[] = freq === 'monthly' ? MONTHLY_PLANS : DAILY_PLANS;
   const safeIdx = Math.min(planIdx, activePlans.length - 1);
