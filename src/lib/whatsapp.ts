@@ -97,6 +97,7 @@ type BuildMpOrderMessageInput = {
   customerPostalCode?: string;
   shippingMethod?: string;
   paymentId?: string;
+  paymentMethodLabel?: string;
   items: { name: string; price: number; qty: number }[];
 };
 
@@ -109,10 +110,11 @@ export function buildMpOrderMessage({
   customerPostalCode,
   shippingMethod,
   paymentId,
+  paymentMethodLabel = 'MercadoPago',
   items,
 }: BuildMpOrderMessageInput): string {
   const lines: string[] = [];
-  lines.push('*Pedido pagado por MercadoPago — BEHMONT*');
+  lines.push(`*Pedido pagado por ${paymentMethodLabel} — BEHMONT*`);
   lines.push('');
   lines.push(`Cliente: ${customerName}`);
   lines.push(`Telefono: ${customerPhone}`);

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Minus, Plus, Trash2, Wallet, ChevronDown, Check, Upload, Loader2, AlertCircle } from 'lucide-react';
+import { Minus, Plus, Trash2, Wallet, ChevronDown, Check, Upload, Loader2, AlertCircle, CreditCard } from 'lucide-react';
 import { useCart } from '@/lib/cart-context';
 import {
   DAILY_PLANS, MONTHLY_PLANS,
@@ -119,6 +119,8 @@ export default function OrderForm({ storeAddress }: { storeAddress?: string }) {
   const [sentName, setSentName] = useState('');
   const [mpLoading, setMpLoading] = useState(false);
   const [mpError, setMpError] = useState('');
+  const [fiservLoading, setFiservLoading] = useState(false);
+  const [fiservError, setFiservError] = useState('');
 
   // Vista previa de financiación (solo para el pedido por WhatsApp, no aplica a MercadoPago)
   const [wantsFinancing, setWantsFinancing] = useState(false);
@@ -218,6 +220,53 @@ export default function OrderForm({ storeAddress }: { storeAddress?: string }) {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     submitOrder();
+  }
+
+  // El checkout de Fiserv (Checkout Connect) exige un POST de verdad con los
+  // campos y el hash como hidden inputs -- no alcanza con redirigir a una URL,
+  // por eso se arma un <form> oculto y se envía por código.
+  function submitFiservForm(actionUrl: string, fields: Record<string, string>) {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = actionUrl;
+    for (const [key, value] of Object.entries(fields)) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = key;
+      input.value = value;
+      form.appendChild(input);
+    }
+    document.body.appendChild(form);
+    form.submit();
+  }
+
+  async function payWithFiserv() {
+    if (!form.name || !form.phone || !form.address || !form.city || !form.province || !form.postalCode || !form.shippingMethod) {
+      setFiservError('Completá tus datos antes de continuar.');
+      return;
+    }
+    setFiservError('');
+    setFiservLoading(true);
+    try {
+      const res = await fetch('/api/fiserv/create-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: items.map((i) => ({ name: i.name, price: i.price, qty: i.qty })),
+          payer: {
+            name: form.name, phone: form.phone, email: form.email,
+            address: form.address, city: form.city, province: form.province,
+            postalCode: form.postalCode, shippingMethod: form.shippingMethod,
+          },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.actionUrl || !data.fields) throw new Error(data.error ?? 'Error');
+      submitFiservForm(data.actionUrl, data.fields);
+    } catch (err: unknown) {
+      setFiservError(err instanceof Error ? err.message : 'No se pudo iniciar el pago. Intentá de nuevo.');
+      setFiservLoading(false);
+    }
   }
 
   function goToDatos() {
@@ -732,6 +781,25 @@ export default function OrderForm({ storeAddress }: { storeAddress?: string }) {
             </svg>
           )}
           {mpLoading ? 'Redirigiendo...' : 'Pagar con MercadoPago'}
+        </button>
+
+        {fiservError && <p className="text-xs text-red-600">{fiservError}</p>}
+
+        <button
+          type="button"
+          disabled={fiservLoading}
+          onClick={payWithFiserv}
+          className="w-full flex items-center justify-center gap-2.5 rounded-xl bg-steel-950 py-3.5 text-sm font-bold text-white hover:bg-steel-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {fiservLoading ? (
+            <svg className="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+            </svg>
+          ) : (
+            <CreditCard className="h-4 w-4" />
+          )}
+          {fiservLoading ? 'Redirigiendo...' : 'Pagar con tarjeta'}
         </button>
 
         <div className="flex items-center gap-3 pt-1">
