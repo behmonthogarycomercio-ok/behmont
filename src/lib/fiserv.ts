@@ -81,6 +81,11 @@ function basePaymentFields({
     responseSuccessURL: successUrl,
     responseFailURL: failUrl,
     transactionNotificationURL: notificationUrl,
+    // 3DS Data Only (Sección 9 del manual): autenticación en segundo plano,
+    // sin interacción del titular. Es la modalidad acordada comercialmente
+    // con Fiserv/Banco Nación para esta integración.
+    authenticateTransaction: 'true',
+    threeDSEmvCoMessageCategory: '80',
   };
 
   if (numberOfInstallments && numberOfInstallments > 1) {

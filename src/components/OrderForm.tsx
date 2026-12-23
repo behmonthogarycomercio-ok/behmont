@@ -224,7 +224,11 @@ export default function OrderForm({ storeAddress }: { storeAddress?: string }) {
 
   // El checkout de Fiserv (Checkout Connect) exige un POST de verdad con los
   // campos y el hash como hidden inputs -- no alcanza con redirigir a una URL,
-  // por eso se arma un <form> oculto y se envía por código.
+  // por eso se arma un <form> oculto y se envía por código. Se descartó el
+  // embed via iFrame: el dominio de Fiserv manda X-Frame-Options: SAMEORIGIN
+  // y CSP frame-ancestors 'self', así que el navegador bloquea mostrarlo
+  // embebido en otro dominio -- por eso el propio manual "no recomienda" esa
+  // modalidad. Se mantiene la redirección de página completa.
   function submitFiservForm(actionUrl: string, fields: Record<string, string>) {
     const form = document.createElement('form');
     form.method = 'POST';
