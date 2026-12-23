@@ -99,13 +99,19 @@ export function buildFiservPaymentFields(input: BuildPaymentFieldsInput): Record
 /**
  * Valida el hash de la respuesta/notificación según la Sección 12 del manual:
  * HMAC-SHA256(approval_code|chargetotal|currency|txndatetime|storename, sharedsecret).
+ *
+ * El campo "storename" NO viene en la respuesta que el gateway redirige al
+ * navegador del cliente (confirmado contra el gateway de test: llega
+ * undefined), así que se usa el storename propio configurado en vez del que
+ * mandaría el formulario. El campo "chargetotal" sí hay que usarlo tal cual
+ * viene (con coma como separador decimal en la respuesta, aunque en la
+ * solicitud original se haya mandado con punto).
  */
 export function isValidFiservResponseHash(fields: {
   approval_code?: string;
   chargetotal?: string;
   currency?: string;
   txndatetime?: string;
-  storename?: string;
   response_hash?: string;
 }): boolean {
   if (!fields.response_hash) return false;
@@ -114,7 +120,7 @@ export function isValidFiservResponseHash(fields: {
     fields.chargetotal ?? '',
     fields.currency ?? '',
     fields.txndatetime ?? '',
-    fields.storename ?? '',
+    fiservStoreName(),
   ].join('|');
   const expected = createHmac('sha256', fiservSharedSecret()).update(stringToHash).digest('base64');
   return expected === fields.response_hash;
@@ -126,7 +132,6 @@ export function isValidFiservNotificationHash(fields: {
   chargetotal?: string;
   currency?: string;
   txndatetime?: string;
-  storename?: string;
   notification_hash?: string;
 }): boolean {
   return isValidFiservResponseHash({ ...fields, response_hash: fields.notification_hash });

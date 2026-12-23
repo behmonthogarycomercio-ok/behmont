@@ -19,19 +19,6 @@ export async function POST(req: NextRequest) {
   const hashOk = isValidFiservResponseHash(fields);
   const approved = hashOk && fiservApprovalIsSuccess(fields.approval_code) && fields.status !== 'DECLINED' && fields.status !== 'FAILED';
 
-  console.log('[fiserv/return] DEBUG', {
-    hashOk,
-    approval_code: fields.approval_code,
-    chargetotal: fields.chargetotal,
-    currency: fields.currency,
-    txndatetime: fields.txndatetime,
-    storename: fields.storename,
-    status: fields.status,
-    response_hash: fields.response_hash,
-    hash_algorithm: fields.hash_algorithm,
-    allFieldKeys: Object.keys(fields),
-  });
-
   const status = approved ? 'approved' : 'rejected';
   const paymentId = fields.ipgTransactionId;
 
