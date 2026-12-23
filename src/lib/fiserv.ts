@@ -59,6 +59,19 @@ type BuildPaymentFieldsInput = {
   numberOfInstallments?: number;
 };
 
+/**
+ * Sección 13 del manual: "La URL [de notificación] se envía tal como fue
+ * recibida. No deben agregarse caracteres especiales como /; en su lugar,
+ * se debe usar %2f." El motor de IPG usa "/" como delimitador interno, así
+ * que las barras del host+path (todo excepto el "https://" del protocolo)
+ * hay que mandarlas codificadas como %2f o la notificación nunca llega.
+ */
+function encodeFiservNotificationUrl(url: string): string {
+  const u = new URL(url);
+  const rest = `${u.host}${u.pathname}${u.search}`;
+  return `${u.protocol}//${rest.replace(/\//g, '%2f')}`;
+}
+
 /** Arma el set de campos (sin hashExtended todavía) que va en el formulario POST al gateway. */
 function basePaymentFields({
   orderId,
@@ -80,7 +93,7 @@ function basePaymentFields({
     oid: orderId,
     responseSuccessURL: successUrl,
     responseFailURL: failUrl,
-    transactionNotificationURL: notificationUrl,
+    transactionNotificationURL: encodeFiservNotificationUrl(notificationUrl),
   };
 
   if (numberOfInstallments && numberOfInstallments > 1) {
