@@ -4,7 +4,7 @@ import { createServiceSupabase } from '@/lib/supabase/server';
 import { buildMpOrderMessage } from '@/lib/whatsapp';
 import { isRateLimited, getClientIp } from '@/lib/rate-limit';
 import { buildFiservPaymentFields, fiservGatewayUrl } from '@/lib/fiserv';
-import { CUOTAS_DISPONIBLES, totalConCuotas } from '@/lib/cuotas';
+import { CUOTAS_DISPONIBLES, totalConCuotas, totalConDebito, type TipoTarjeta } from '@/lib/cuotas';
 
 function siteUrl() {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
@@ -26,16 +26,21 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { items, payer, installments: rawInstallments } = (await req.json()) as {
-      items: Item[]; payer: Payer; installments?: number;
+    const { items, payer, installments: rawInstallments, tipoTarjeta: rawTipoTarjeta } = (await req.json()) as {
+      items: Item[]; payer: Payer; installments?: number; tipoTarjeta?: TipoTarjeta;
     };
 
-    // El recargo real de cuotas se recalcula acá, nunca se confía en un total
-    // que mande el navegador -- si no, alcanzaría con editar el request para
-    // pagar menos. 1, 2 y 3 cuotas van al precio de lista.
-    const installments = CUOTAS_DISPONIBLES.includes(rawInstallments as typeof CUOTAS_DISPONIBLES[number])
-      ? (rawInstallments as number)
-      : 1;
+    const tipoTarjeta: TipoTarjeta = rawTipoTarjeta === 'debito' ? 'debito' : 'credito';
+
+    // El recargo real de cuotas (o el descuento de débito) se recalcula acá,
+    // nunca se confía en un total que mande el navegador -- si no, alcanzaría
+    // con editar el request para pagar menos. 1, 2 y 3 cuotas van al precio
+    // de lista. Con débito siempre es 1 pago, nunca lleva cuotas.
+    const installments = tipoTarjeta === 'debito'
+      ? 1
+      : CUOTAS_DISPONIBLES.includes(rawInstallments as typeof CUOTAS_DISPONIBLES[number])
+        ? (rawInstallments as number)
+        : 1;
 
     // Mismo patrón que Mercado Pago: el pedido se guarda ANTES de mandar al
     // cliente al checkout de Fiserv. Así, si el cliente cierra el navegador
@@ -43,7 +48,7 @@ export async function POST(req: NextRequest) {
     // notificación server-to-server de Fiserv lo va a actualizar cuando el
     // pago se confirme.
     const listTotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
-    const total = totalConCuotas(listTotal, installments);
+    const total = tipoTarjeta === 'debito' ? totalConDebito(listTotal) : totalConCuotas(listTotal, installments);
     const messageText = buildMpOrderMessage({
       customerName: payer?.name || '',
       customerPhone: payer?.phone || '',

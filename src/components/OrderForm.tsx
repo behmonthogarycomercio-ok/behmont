@@ -10,7 +10,7 @@ import {
   calcDaily, calcWeekly, calcMonthly, fmtARS,
   type DailyPlan, type MonthlyPlan,
 } from '@/lib/financing';
-import { CUOTAS_DISPONIBLES, CUOTAS_SIN_INTERES, totalConCuotas, montoPorCuota } from '@/lib/cuotas';
+import { CUOTAS_DISPONIBLES, CUOTAS_SIN_INTERES, totalConCuotas, montoPorCuota, totalConDebito, type TipoTarjeta } from '@/lib/cuotas';
 import Input from '@/components/ui/Input';
 import Textarea from '@/components/ui/Textarea';
 import FormField from '@/components/ui/FormField';
@@ -119,6 +119,7 @@ export default function OrderForm({ storeAddress }: { storeAddress?: string }) {
   const [sent, setSent] = useState(false);
   const [sentName, setSentName] = useState('');
   const [installments, setInstallments] = useState(1);
+  const [tipoTarjeta, setTipoTarjeta] = useState<TipoTarjeta>('credito');
   const [fiservLoading, setFiservLoading] = useState(false);
   const [fiservError, setFiservError] = useState('');
 
@@ -258,6 +259,7 @@ export default function OrderForm({ storeAddress }: { storeAddress?: string }) {
         body: JSON.stringify({
           items: items.map((i) => ({ name: i.name, price: i.price, qty: i.qty })),
           installments,
+          tipoTarjeta,
           payer: {
             name: form.name, phone: form.phone, email: form.email,
             address: form.address, city: form.city, province: form.province,
@@ -732,24 +734,55 @@ export default function OrderForm({ storeAddress }: { storeAddress?: string }) {
 
         <div className="space-y-1.5">
           <label className="font-mono text-[11px] font-semibold uppercase tracking-wide text-steel-400 block">
-            Cuotas (tarjeta de crédito)
+            Tipo de tarjeta
           </label>
-          <select
-            value={installments}
-            onChange={(e) => setInstallments(Number(e.target.value))}
-            className="w-full rounded-lg border border-plate-200 px-3 py-2.5 text-sm focus:outline-none focus:border-steel-400 bg-white"
-          >
-            {CUOTAS_DISPONIBLES.map((n) => {
-              const isSinInteres = (CUOTAS_SIN_INTERES as readonly number[]).includes(n);
-              const label = n === 1 ? '1 pago' : `${n} cuotas${isSinInteres ? ' sin interés' : ''}`;
-              return (
-                <option key={n} value={n}>
-                  {label} — ${fmtARS(montoPorCuota(total, n))}{n > 1 ? ' c/u' : ''}
-                  {!isSinInteres ? ` (total $${fmtARS(totalConCuotas(total, n))})` : ''}
-                </option>
-              );
-            })}
-          </select>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setTipoTarjeta('debito')}
+              className={`rounded-lg py-2.5 text-sm font-semibold border transition-colors ${
+                tipoTarjeta === 'debito'
+                  ? 'bg-steel-950 text-white border-steel-950'
+                  : 'bg-white text-steel-500 border-plate-200 hover:border-steel-300'
+              }`}
+            >
+              Débito (-5%)
+            </button>
+            <button
+              type="button"
+              onClick={() => setTipoTarjeta('credito')}
+              className={`rounded-lg py-2.5 text-sm font-semibold border transition-colors ${
+                tipoTarjeta === 'credito'
+                  ? 'bg-steel-950 text-white border-steel-950'
+                  : 'bg-white text-steel-500 border-plate-200 hover:border-steel-300'
+              }`}
+            >
+              Crédito
+            </button>
+          </div>
+
+          {tipoTarjeta === 'debito' ? (
+            <p className="text-sm text-steel-700 bg-plate-50 rounded-lg px-3 py-2.5">
+              Pagás <span className="font-bold">${fmtARS(totalConDebito(total))}</span> en 1 pago (-5% por débito).
+            </p>
+          ) : (
+            <select
+              value={installments}
+              onChange={(e) => setInstallments(Number(e.target.value))}
+              className="w-full rounded-lg border border-plate-200 px-3 py-2.5 text-sm focus:outline-none focus:border-steel-400 bg-white"
+            >
+              {CUOTAS_DISPONIBLES.map((n) => {
+                const isSinInteres = (CUOTAS_SIN_INTERES as readonly number[]).includes(n);
+                const label = n === 1 ? '1 pago' : `${n} cuotas${isSinInteres ? ' sin interés' : ''}`;
+                return (
+                  <option key={n} value={n}>
+                    {label} — ${fmtARS(montoPorCuota(total, n))}{n > 1 ? ' c/u' : ''}
+                    {!isSinInteres ? ` (total $${fmtARS(totalConCuotas(total, n))})` : ''}
+                  </option>
+                );
+              })}
+            </select>
+          )}
         </div>
 
         {fiservError && <p className="text-xs text-red-600">{fiservError}</p>}

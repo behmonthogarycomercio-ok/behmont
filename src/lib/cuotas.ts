@@ -16,6 +16,12 @@ export const CUOTAS_SIN_INTERES = [1, 3] as const;
 export const CUOTAS_CON_INTERES = [6, 9, 12, 18] as const;
 export const CUOTAS_DISPONIBLES = [...CUOTAS_SIN_INTERES, ...CUOTAS_CON_INTERES];
 
+// Pagando con tarjeta de débito: 5% de descuento en toda la web, siempre en
+// un solo pago (no aplican cuotas).
+export const DEBITO_DESCUENTO = 0.05;
+
+export type TipoTarjeta = 'debito' | 'credito';
+
 /** Total a cobrar para una cantidad de cuotas dada, sobre el precio de lista. */
 export function totalConCuotas(listTotal: number, installments: number): number {
   const coef = CUOTAS_COEFICIENTE[installments];
@@ -25,4 +31,9 @@ export function totalConCuotas(listTotal: number, installments: number): number 
 /** Monto de cada cuota individual. */
 export function montoPorCuota(listTotal: number, installments: number): number {
   return totalConCuotas(listTotal, installments) / installments;
+}
+
+/** Total con débito (5% off, 1 pago). */
+export function totalConDebito(listTotal: number): number {
+  return listTotal * (1 - DEBITO_DESCUENTO);
 }
