@@ -1,25 +1,19 @@
-// Recargo real de Fiserv por cuotas con tarjeta de crédito (tabla "Comparación
-// de Planes por cantidad de Cuotas", TNA 43%, columna "Coef c/IVA" -- es el
-// multiplicador que ya incluye el IVA sobre el costo financiero).
+// Recargo real por cuotas con tarjeta de crédito (según el plan vigente
+// acordado con el proveedor de la terminal).
 //
-// Regla de negocio: 1 pago, 2 y 3 cuotas se venden al mismo precio de lista
-// (se absorbe el costo). Desde 4 cuotas en adelante se traslada el recargo
-// real de la tabla. Esto solo aplica quien paga con tarjeta de crédito en
-// cuotas -- débito, 1 pago y MercadoPago no llevan este recargo.
+// Regla de negocio: 1 pago y 3 cuotas quedan al mismo precio de lista (se
+// absorbe el costo). Desde 6 cuotas en adelante se traslada el recargo real.
+// Esto solo aplica a quien paga con tarjeta de crédito en cuotas -- débito,
+// 1 pago y transferencia no llevan este recargo.
 export const CUOTAS_COEFICIENTE: Record<number, number> = {
-  4: 1.1087,
-  5: 1.1319,
-  6: 1.1556,
-  7: 1.1797,
-  8: 1.2043,
-  9: 1.2293,
-  10: 1.2547,
-  11: 1.2807,
-  12: 1.3071,
+  6: 1.11,
+  9: 1.155,
+  12: 1.2,
+  18: 1.26,
 };
 
-export const CUOTAS_SIN_INTERES = [1, 2, 3] as const;
-export const CUOTAS_CON_INTERES = [4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+export const CUOTAS_SIN_INTERES = [1, 3] as const;
+export const CUOTAS_CON_INTERES = [6, 9, 12, 18] as const;
 export const CUOTAS_DISPONIBLES = [...CUOTAS_SIN_INTERES, ...CUOTAS_CON_INTERES];
 
 /** Total a cobrar para una cantidad de cuotas dada, sobre el precio de lista. */
