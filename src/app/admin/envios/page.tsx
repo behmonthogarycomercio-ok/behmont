@@ -1,6 +1,7 @@
 import AdminShell from '@/components/admin/AdminShell';
 import AdminActionForm from '@/components/admin/AdminActionForm';
 import DeleteButton from '@/components/admin/DeleteButton';
+import CopyPaymentLink from '@/components/admin/CopyPaymentLink';
 import PreventaDocReview from '@/components/admin/PreventaDocReview';
 import PreventaVendedorFilter from '@/components/admin/PreventaVendedorFilter';
 import { createServerSupabase, createServiceSupabase } from '@/lib/supabase/server';
@@ -728,14 +729,7 @@ async function PedidosTab({ searchParams }: { searchParams: { status?: string; q
                     </div>
                     <div className="flex items-center gap-2">
                       {(st === 'pendiente' || st === 'procesando') && (
-                        <a
-                          href={`/pedido/pagar/${order.id}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="rounded-full px-3 py-1 text-xs font-semibold border border-plate-200 text-steel-500 hover:border-steel-300 transition-colors"
-                        >
-                          Link de pago
-                        </a>
+                        <CopyPaymentLink orderId={order.id} />
                       )}
                       <DeleteButton id={order.id} action={deleteOrder} label="pedido" />
                     </div>
