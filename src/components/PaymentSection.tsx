@@ -8,14 +8,8 @@ const METHODS = [
     cta: 'Calculá tu cuota →',
   },
   {
-    value: 'Mercado Pago',
-    label: 'Pagá con tu cuenta, transferencia o QR.',
-    href: null,
-    cta: null,
-  },
-  {
     value: 'Débito y crédito',
-    label: 'Todas las tarjetas sin recargo adicional.',
+    label: 'Todas las tarjetas. En cuotas con tarjeta de crédito desde 4 cuotas.',
     href: null,
     cta: null,
   },

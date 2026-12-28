@@ -4,6 +4,7 @@ import { createServiceSupabase } from '@/lib/supabase/server';
 import { buildMpOrderMessage } from '@/lib/whatsapp';
 import { isRateLimited, getClientIp } from '@/lib/rate-limit';
 import { buildFiservPaymentFields, fiservGatewayUrl } from '@/lib/fiserv';
+import { CUOTAS_DISPONIBLES, totalConCuotas } from '@/lib/cuotas';
 
 function siteUrl() {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
@@ -25,14 +26,24 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { items, payer } = (await req.json()) as { items: Item[]; payer: Payer };
+    const { items, payer, installments: rawInstallments } = (await req.json()) as {
+      items: Item[]; payer: Payer; installments?: number;
+    };
+
+    // El recargo real de cuotas se recalcula acá, nunca se confía en un total
+    // que mande el navegador -- si no, alcanzaría con editar el request para
+    // pagar menos. 1, 2 y 3 cuotas van al precio de lista.
+    const installments = CUOTAS_DISPONIBLES.includes(rawInstallments as typeof CUOTAS_DISPONIBLES[number])
+      ? (rawInstallments as number)
+      : 1;
 
     // Mismo patrón que Mercado Pago: el pedido se guarda ANTES de mandar al
     // cliente al checkout de Fiserv. Así, si el cliente cierra el navegador
     // en medio del pago, el pedido ya existe en el panel admin -- la
     // notificación server-to-server de Fiserv lo va a actualizar cuando el
     // pago se confirme.
-    const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+    const listTotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+    const total = totalConCuotas(listTotal, installments);
     const messageText = buildMpOrderMessage({
       customerName: payer?.name || '',
       customerPhone: payer?.phone || '',
@@ -77,6 +88,7 @@ export async function POST(req: NextRequest) {
       successUrl: `${siteUrl()}/api/fiserv/return?status=approved`,
       failUrl: `${siteUrl()}/api/fiserv/return?status=rejected`,
       notificationUrl: `${siteUrl()}/api/fiserv/notification`,
+      numberOfInstallments: installments,
     });
 
     return NextResponse.json({ actionUrl: fiservGatewayUrl(), fields, orderId: order.id });
