@@ -750,9 +750,6 @@ export default function OrderForm({ storeAddress }: { storeAddress?: string }) {
               );
             })}
           </select>
-          <p className="text-[11px] text-steel-400">
-            1 pago y 3 cuotas al precio de lista. Desde 6 cuotas se aplica el recargo real de la tarjeta.
-          </p>
         </div>
 
         {fiservError && <p className="text-xs text-red-600">{fiservError}</p>}
