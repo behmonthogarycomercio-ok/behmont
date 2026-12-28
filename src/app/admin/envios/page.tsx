@@ -726,7 +726,19 @@ async function PedidosTab({ searchParams }: { searchParams: { status?: string; q
                         ))}
                       </div>
                     </div>
-                    <DeleteButton id={order.id} action={deleteOrder} label="pedido" />
+                    <div className="flex items-center gap-2">
+                      {(st === 'pendiente' || st === 'procesando') && (
+                        <a
+                          href={`/pedido/pagar/${order.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-full px-3 py-1 text-xs font-semibold border border-plate-200 text-steel-500 hover:border-steel-300 transition-colors"
+                        >
+                          Link de pago
+                        </a>
+                      )}
+                      <DeleteButton id={order.id} action={deleteOrder} label="pedido" />
+                    </div>
                   </div>
                 </div>
               </details>
