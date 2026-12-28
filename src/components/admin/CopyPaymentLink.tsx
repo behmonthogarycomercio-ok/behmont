@@ -7,7 +7,7 @@ export default function CopyPaymentLink({ orderId }: { orderId: string }) {
   const [copied, setCopied] = useState(false);
 
   async function handleClick() {
-    const url = `${window.location.origin}/pedido/pagar/${orderId}`;
+    const url = `https://www.behmont.com/pedido/pagar/${orderId}`;
     await navigator.clipboard.writeText(url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
