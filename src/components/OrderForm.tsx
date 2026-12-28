@@ -751,7 +751,7 @@ export default function OrderForm({ storeAddress }: { storeAddress?: string }) {
             })}
           </select>
           <p className="text-[11px] text-steel-400">
-            1 pago, 2 y 3 cuotas al precio de lista. Desde 4 cuotas se aplica el recargo real de la tarjeta.
+            1 pago y 3 cuotas al precio de lista. Desde 6 cuotas se aplica el recargo real de la tarjeta.
           </p>
         </div>
 
