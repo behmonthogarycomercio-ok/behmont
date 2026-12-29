@@ -766,22 +766,50 @@ export default function OrderForm({ storeAddress }: { storeAddress?: string }) {
               Pagás <span className="font-bold">${fmtARS(totalConDebito(total))}</span> en 1 pago (-5% por débito).
             </p>
           ) : (
-            <select
-              value={installments}
-              onChange={(e) => setInstallments(Number(e.target.value))}
-              className="w-full rounded-lg border border-plate-200 px-3 py-2.5 text-sm focus:outline-none focus:border-steel-400 bg-white"
-            >
+            <div className="space-y-2">
               {CUOTAS_DISPONIBLES.map((n) => {
                 const isSinInteres = (CUOTAS_SIN_INTERES as readonly number[]).includes(n);
+                const isRecomendada = n === 3;
+                const selected = installments === n;
                 const label = n === 1 ? '1 pago' : `${n} cuotas${isSinInteres ? ' sin interés' : ''}`;
                 return (
-                  <option key={n} value={n}>
-                    {label} — ${fmtARS(montoPorCuota(total, n))}{n > 1 ? ' c/u' : ''}
-                    {!isSinInteres ? ` (total $${fmtARS(totalConCuotas(total, n))})` : ''}
-                  </option>
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setInstallments(n)}
+                    className={`relative w-full flex items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors ${
+                      isRecomendada
+                        ? selected
+                          ? 'border-amber-500 bg-amber-50 ring-1 ring-amber-500'
+                          : 'border-amber-400 bg-amber-50/60 hover:border-amber-500'
+                        : selected
+                          ? 'border-steel-900 bg-plate-50'
+                          : 'border-plate-200 bg-white hover:border-steel-300'
+                    }`}
+                  >
+                    {isRecomendada && (
+                      <span className="absolute -top-2 left-3 rounded-full bg-amber-500 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide text-white">
+                        Mejor opción
+                      </span>
+                    )}
+                    <span className="flex items-center gap-2">
+                      {selected && <Check className="h-4 w-4 text-steel-900 shrink-0" />}
+                      <span className="text-sm font-semibold text-steel-900">{label}</span>
+                    </span>
+                    <span className="text-right">
+                      <span className="block text-sm font-bold text-steel-900">
+                        ${fmtARS(montoPorCuota(total, n))}{n > 1 ? ' c/u' : ''}
+                      </span>
+                      {!isSinInteres && (
+                        <span className="block font-mono text-[10px] text-steel-400">
+                          total ${fmtARS(totalConCuotas(total, n))}
+                        </span>
+                      )}
+                    </span>
+                  </button>
                 );
               })}
-            </select>
+            </div>
           )}
         </div>
 
